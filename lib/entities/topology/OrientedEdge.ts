@@ -15,14 +15,25 @@ export class OrientedEdge extends Entity {
     super()
   }
   static override parse(a: string[], ctx: ParseContext) {
+    if (a.length !== 3 && a.length !== 5) {
+      throw new Error(`ORIENTED_EDGE expects 3 or 5 arguments, got ${a.length}`)
+    }
     const name = a[0] === "$" ? "" : ctx.parseString(a[0])
-    // edge geometry and vertices are usually "$" in AP214 oriented edge rows
-    const edge = ctx.parseRef<EdgeCurve>(a[3])
-    const orient = a[4]?.trim?.() === ".T." || a[2]?.trim?.() === ".T." // exporter variance
-    return new OrientedEdge(name, edge, orient)
+    const isCompactForm = a.length === 3
+    const edgeToken = (isCompactForm ? a[1] : a[3]).trim()
+    if (!/^#\d+$/.test(edgeToken)) {
+      throw new Error(`Invalid ORIENTED_EDGE edge reference: ${edgeToken}`)
+    }
+    const orientationToken = (isCompactForm ? a[2] : a[4]).trim()
+    if (orientationToken !== ".T." && orientationToken !== ".F.") {
+      throw new Error(
+        `Invalid STEP boolean in ORIENTED_EDGE: ${orientationToken}`,
+      )
+    }
+    const edge = ctx.parseRef<EdgeCurve>(edgeToken)
+    return new OrientedEdge(name, edge, orientationToken === ".T.")
   }
   override toStep(): string {
-    // AP214 canonical form: ( 'name', *, *, #edge, .T.|.F. )
     return `ORIENTED_EDGE(${stepStr(this.name)},*,*,${
       this.edge
     },${this.orientation ? ".T." : ".F."})`
