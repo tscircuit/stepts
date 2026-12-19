@@ -12,18 +12,44 @@ export function parseRepository(data: string): Repository {
   const repo = new Repository()
   const ctx: ParseContext = {
     repo,
-    parseRef<T extends Entity>(_tok: string) {
-      const n = +_tok.replace("#", "").trim()
+    parseRef<T extends Entity>(tok: string) {
+      if (typeof tok !== "string") {
+        throw new Error(`Invalid STEP entity reference: ${String(tok)}`)
+      }
+      const trimmed = tok.trim()
+      if (!/^#[1-9]\d*$/.test(trimmed)) {
+        throw new Error(`Invalid STEP entity reference: ${tok}`)
+      }
+      const n = Number(trimmed.slice(1))
+      if (!Number.isSafeInteger(n)) {
+        throw new Error(`Invalid STEP entity reference: ${tok}`)
+      }
       return new Ref<T>(eid(n))
     },
     parseNumber(tok: string) {
       // handle 1., -3.5, 2.0E-1
-      return Number(tok)
+      if (typeof tok !== "string") {
+        throw new Error(`Invalid STEP number: ${String(tok)}`)
+      }
+      const trimmed = tok.trim()
+      const value = Number(trimmed)
+      if (!trimmed || !Number.isFinite(value)) {
+        throw new Error(`Invalid STEP number: ${tok}`)
+      }
+      return value
     },
     parseString(tok: string) {
-      if (!tok.startsWith("'") || !tok.endsWith("'"))
+      if (typeof tok !== "string") {
+        throw new Error(`Expected string: ${String(tok)}`)
+      }
+      const trimmed = tok.trim()
+      if (
+        trimmed.length < 2 ||
+        !trimmed.startsWith("'") ||
+        !trimmed.endsWith("'")
+      )
         throw new Error(`Expected string: ${tok}`)
-      return tok.slice(1, -1).replaceAll("''", "'")
+      return trimmed.slice(1, -1).replaceAll("''", "'")
     },
   }
 

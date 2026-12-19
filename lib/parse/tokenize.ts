@@ -31,10 +31,14 @@ export function* iterateSTEP(data: string): Generator<RawEntityRow> {
 
     const equals = statement.indexOf("=")
     const reference = statement.slice(0, equals).trim()
-    if (equals < 0 || !/^#\d+$/.test(reference)) {
+    if (equals < 0 || !/^#[1-9]\d*$/.test(reference)) {
       throw new Error(`Invalid STEP entity reference: ${reference}`)
     }
-    const id = eid(Number(reference.slice(1)))
+    const numericId = Number(reference.slice(1))
+    if (!Number.isSafeInteger(numericId)) {
+      throw new Error(`Invalid STEP entity reference: ${reference}`)
+    }
+    const id = eid(numericId)
     const body = statement.slice(equals + 1).trim()
     const argsStart = body.indexOf("(")
     if (argsStart < 0 || !body.endsWith(")")) {
