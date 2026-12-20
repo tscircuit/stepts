@@ -1,6 +1,6 @@
 import { Entity } from "../../core/Entity"
 import type { ParseContext } from "../../core/ParseContext"
-import { stepStr } from "../../core/stepFormat"
+import { fmtNum, stepStr } from "../../core/stepFormat"
 import { register } from "../../parse/registry"
 
 // Simple AP214 color chain (per-face)
@@ -23,7 +23,7 @@ export class ColourRgb extends Entity {
     )
   }
   override toStep(): string {
-    return `COLOUR_RGB(${stepStr(this.name)},${this.r},${this.g},${this.b})`
+    return `COLOUR_RGB(${stepStr(this.name)},${fmtNum(this.r)},${fmtNum(this.g)},${fmtNum(this.b)})`
   }
 }
 
