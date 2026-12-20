@@ -9,7 +9,7 @@ import looksSame from "looks-same"
  * Usage:
  *   expect(pngBuffer).toMatchPngSnapshot(import.meta.path, "optionalName");
  */
-async function toMatchPngSnapshot(
+export async function toMatchPngSnapshot(
   // biome-ignore lint/suspicious/noExplicitAny: bun doesn't expose
   this: any,
   receivedMaybePromise: Buffer | Uint8Array | Promise<Buffer | Uint8Array>,

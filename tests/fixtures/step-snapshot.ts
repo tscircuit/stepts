@@ -9,7 +9,7 @@ import { importStepWithOcct } from "../utils/occt/importer"
 import type { OcctMesh } from "../utils/occt/importer"
 
 // Ensure PNG matcher is loaded so we can reuse it
-import "./png-matcher"
+import { toMatchPngSnapshot } from "./png-matcher"
 
 type GLTF = {
   asset: { version: "2.0"; generator?: string }
@@ -223,7 +223,7 @@ async function renderStepToPNG(
  *   import "../fixtures/step-snapshot" // register matcher
  *   await expect(stepContent).toMatchStepSnapshot(import.meta.path, "optionalName")
  */
-async function toMatchStepSnapshot(
+export async function toMatchStepSnapshot(
   // biome-ignore lint/suspicious/noExplicitAny: bun doesn't expose
   this: any,
   stepContent: string | Uint8Array | ArrayBuffer,
@@ -231,8 +231,10 @@ async function toMatchStepSnapshot(
   pngName?: string,
 ) {
   const png = await renderStepToPNG(stepContent)
-  // Delegate to existing PNG matcher for snapshot compare/update UX
-  return await expect(png).toMatchPngSnapshot(testPathOriginal, pngName)
+  // Delegate to the PNG matcher for snapshot compare/update UX. Call it
+  // directly and return its result: an expect() nested in a matcher does not
+  // resolve to a matcher result (Bun 1.5 resolves it to undefined).
+  return toMatchPngSnapshot(png, testPathOriginal, pngName)
 }
 
 expect.extend({
