@@ -15,12 +15,12 @@ export class FaceBound extends Entity {
     super()
   }
   static override parse(a: string[], ctx: ParseContext) {
-    const name = a[0] === "$" ? "" : ctx.parseString(a[0])
-    return new FaceBound(
-      name,
-      ctx.parseRef<EdgeLoop>(a[1]),
-      a[2].trim() === ".T.",
-    )
+    const name = !a[0] || a[0].trim() === "$" ? "" : ctx.parseString(a[0])
+    const flag = a[2]?.trim().toUpperCase()
+    if (flag !== ".T." && flag !== ".F.") {
+      throw new Error(`Invalid STEP boolean for FACE_BOUND: ${a[2]}`)
+    }
+    return new FaceBound(name, ctx.parseRef<EdgeLoop>(a[1]), flag === ".T.")
   }
   override toStep(): string {
     return `FACE_BOUND(${stepStr(this.name)},${this.bound},${

@@ -14,10 +14,12 @@ export class EdgeLoop extends Entity {
     super()
   }
   static override parse(a: string[], ctx: ParseContext) {
-    const name = a[0] === "$" ? "" : ctx.parseString(a[0])
+    const name = !a[0] || a[0].trim() === "$" ? "" : ctx.parseString(a[0])
     const list = a[1]
+      .trim()
       .replace(/^\(|\)$/g, "")
       .split(",")
+      .map((tok) => tok.trim())
       .filter(Boolean)
       .map((tok) => ctx.parseRef<OrientedEdge>(tok))
     return new EdgeLoop(name, list)

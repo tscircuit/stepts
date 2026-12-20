@@ -22,26 +22,32 @@ export class BSplineCurveWithKnots extends Entity {
     super()
   }
   static override parse(a: string[], ctx: ParseContext) {
-    const name = a[0] === "$" ? "" : ctx.parseString(a[0])
+    const name = !a[0] || a[0].trim() === "$" ? "" : ctx.parseString(a[0])
     const degree = ctx.parseNumber(a[1])
     const controlPoints = a[2]
+      .trim()
       .replace(/^\(|\)$/g, "")
       .split(",")
+      .map((tok) => tok.trim())
       .filter(Boolean)
-      .map((tok) => ctx.parseRef<CartesianPoint | CartesianPoint2D>(tok.trim()))
+      .map((tok) => ctx.parseRef<CartesianPoint | CartesianPoint2D>(tok))
     const curveForm = a[3].trim()
     const closedCurve = parseLogical(a[4])
     const selfIntersect = parseLogical(a[5])
     const knotMults = a[6]
+      .trim()
       .replace(/^\(|\)$/g, "")
       .split(",")
+      .map((tok) => tok.trim())
       .filter(Boolean)
-      .map((tok) => ctx.parseNumber(tok.trim()))
+      .map((tok) => ctx.parseNumber(tok))
     const knots = a[7]
+      .trim()
       .replace(/^\(|\)$/g, "")
       .split(",")
+      .map((tok) => tok.trim())
       .filter(Boolean)
-      .map((tok) => ctx.parseNumber(tok.trim()))
+      .map((tok) => ctx.parseNumber(tok))
     const knotSpec = a[8].trim()
     return new BSplineCurveWithKnots(
       name,
@@ -66,7 +72,7 @@ export class BSplineCurveWithKnots extends Entity {
 }
 
 function parseLogical(token: string): boolean | null {
-  switch (token.trim()) {
+  switch (token.trim().toUpperCase()) {
     case ".T.":
       return true
     case ".F.":
